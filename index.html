@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6C445">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flip 7 punti">
+<title>Segnapunti Flip 7</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' rx='8' fill='%2312343B'/%3E%3Cpath d='M20 17h24v8L32 48h-9l11-22H20z' fill='%23F6C445'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root {
+  --sun: #F6C445;
+  --sun-deep: #E3A81F;
+  --ink: #12343B;
+  --felt: #1F6F6B;
+  --back: #245560;
+  --card: #FFFDF6;
+  --coral: #C93A1E;
+  --header: calc(60px + env(safe-area-inset-top));
+  --display: "Bowlby One", "Arial Black", Impact, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--sun);
+  color: var(--ink);
+  font: 500 16px/1.35 var(--body);
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
+
+header {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--header);
+  padding: env(safe-area-inset-top) 12px 0;
+  background: var(--sun);
+}
+.views { display: flex; padding: 3px; border-radius: 12px; background: var(--sun-deep); }
+.views button { min-height: 42px; padding: 0 11px; border-radius: 9px; font-weight: 700; font-size: 15px; }
+.views [aria-pressed="true"] { background: var(--card); }
+.icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.icon:disabled { opacity: .3; }
+.solid {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+#add { margin-left: auto; padding: 0 13px; font-size: 15px; white-space: nowrap; }
+
+main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px; }
+.content { max-width: 620px; min-height: 100%; margin: 0 auto; }
+
+footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 636px;
+  margin: 0 auto;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.round { display: flex; align-items: center; font-weight: 800; white-space: nowrap; }
+#next { flex: 1; max-width: 230px; }
+#next:disabled { background: var(--sun-deep); color: var(--ink); }
+
+.empty { display: grid; align-content: center; justify-items: center; gap: 18px; min-height: 100%; padding: 24px; text-align: center; }
+.empty h1 { font: 400 30px/1.1 var(--display); text-wrap: balance; }
+.empty p { max-width: 30ch; }
+
+.table { position: relative; }
+.felt { position: absolute; border-radius: 44% / 38%; background: var(--felt); border: 8px solid var(--ink); }
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  margin: auto;
+  color: #fff;
+  text-align: center;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.center strong { font: 400 21px/1.1 var(--display); }
+.seat {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+}
+.seat .name {
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.seat .total { font: 400 20px/1.15 var(--display); }
+.compact .total { font-size: 16px; }
+.compact .name { font-size: 12px; -webkit-line-clamp: 1; }
+.points { font-size: 12px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.missing { border-style: dashed; }
+.bust { color: var(--coral); }
+.dealer {
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 26px;
+  border-radius: 5px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  transform: rotate(9deg);
+}
+
+.ranking { list-style: none; padding: 0; display: grid; gap: 6px; }
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 14px 14px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  text-align: left;
+  overflow: hidden;
+}
+.row .place { font: 400 20px/1 var(--display); text-align: center; }
+.row .name { display: block; font-weight: 700; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+.row .points { font-size: 14px; font-weight: 500; }
+.row .total { font: 400 28px/1 var(--display); }
+.restart { display: block; margin: 28px auto 12px; }
+.track { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #E6E2D3; }
+.track i { display: block; height: 100%; background: var(--felt); }
+
+.sheet { position: fixed; left: 0; right: 0; z-index: 20; background: var(--ink); color: #fff; }
+.sheet > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+#keypad {
+  top: var(--header);
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
+}
+#keypad > * { width: 100%; }
+.sheet-head { display: flex; align-items: center; gap: 4px; }
+.sheet-head h2 { flex: 1; min-width: 0; font-size: 21px; line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.formula { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.pips { display: flex; gap: 4px; margin-top: 6px; }
+.pips i { width: 14px; height: 19px; border-radius: 3px; background: var(--back); }
+.pips i.on { background: var(--card); }
+.pips.full i { background: var(--sun); }
+.score { font: 400 44px/1 var(--display); color: var(--sun); }
+.hint { min-height: 20px; font-size: 14px; }
+.cards {
+  flex: 1;
+  min-height: 0;
+  max-height: 440px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, minmax(44px, 1fr));
+  gap: 7px;
+}
+.playing { border-radius: 9px; background: var(--back); color: #D5E4E3; font: 400 27px/1 var(--display); }
+.playing.modifier { font-size: 21px; box-shadow: inset 0 0 0 2px #7C9C9B; }
+.playing.double { grid-column: span 2; font-size: 27px; }
+.playing[aria-pressed="true"] { background: var(--card); color: var(--tone); animation: flip .22s ease-out; }
+.playing.modifier[aria-pressed="true"] { background: var(--sun); color: var(--ink); box-shadow: none; }
+.playing:disabled { opacity: .35; }
+@keyframes flip { from { transform: rotateY(90deg); } }
+.actions { display: flex; gap: 8px; margin-top: auto; }
+.actions .solid { min-height: 54px; }
+.actions .save { flex: 1; }
+.save { background: var(--sun); color: var(--ink); }
+.danger { background: var(--coral); }
+.quiet { min-height: 44px; padding: 0 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.panel { top: var(--header); z-index: 25; padding: 10px 14px 18px; border-radius: 0 0 18px 18px; border-bottom: 4px solid var(--sun); }
+.panel form, .panel .stack { display: grid; gap: 10px; margin-top: 8px; }
+.panel label { font-weight: 700; }
+.field { display: flex; gap: 8px; margin-top: 6px; }
+.field input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 17px; }
+.panel select { min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.panel .solid { background: var(--back); }
+.panel .solid.save { background: var(--sun); }
+.panel .solid.danger { background: var(--coral); }
+.panel .solid:disabled { opacity: .45; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.message { min-height: 21px; font-weight: 700; color: var(--sun); }
+
+.toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 480px;
+  min-height: 50px;
+  margin: 0 auto;
+  padding: 2px 8px 2px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+}
+@media (max-width: 359px) {
+  .views button { padding: 0 7px; font-size: 14px; }
+  header { gap: 3px; padding-left: 6px; padding-right: 6px; }
+  #add { padding: 0 9px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .playing { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="views" role="group" aria-label="Visuale">
+    <button data-view="table">Tavolo</button>
+    <button data-view="ranking">Classifica</button>
+  </div>
+  <button class="solid" id="add">+ Giocatore</button>
+</header>
+
+<main><div class="content" id="content"></div></main>
+
+<footer>
+  <div class="round">
+    <button class="icon" id="previous" aria-label="Round precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="roundLabel" aria-live="polite"></span>
+    <button class="icon" id="following" aria-label="Round successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <button class="solid" id="next"></button>
+</footer>
+
+<section class="sheet" id="keypad" role="dialog" aria-labelledby="keypadName" hidden>
+  <div class="sheet-head">
+    <h2 id="keypadName" tabindex="-1"></h2>
+    <button class="quiet" id="editPlayer">Modifica</button>
+    <button class="icon" id="closeKeypad" aria-label="Chiudi senza salvare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="summary">
+    <div>
+      <div class="formula" id="formula"></div>
+      <div class="pips" id="pips" role="img"></div>
+    </div>
+    <div class="score" id="score" aria-live="polite"></div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="cards" id="cards"></div>
+  <div class="actions">
+    <button class="quiet" id="clear">Svuota</button>
+    <button class="solid danger" id="bust">Sballato</button>
+    <button class="solid save" id="save"></button>
+  </div>
+</section>
+
+<section class="sheet panel" id="panel" role="dialog" aria-labelledby="panelTitle" hidden>
+  <div class="sheet-head">
+    <h2 id="panelTitle" tabindex="-1"></h2>
+    <button class="icon" id="closePanel" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="panelBody"></div>
+</section>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="quiet" id="undo">Annulla</button></div>
+
+<script>
+const STORAGE_KEY = 'flip7-tracker';
+const TARGET = 200;
+const FLIP_COUNT = 7;
+const FLIP_BONUS = 15;
+const DEALER_RULES = { stay: 'resta lo stesso', left: 'passa a sinistra', right: 'passa a destra' };
+const MODIFIERS = [2, 4, 6, 8, 10];
+const TONES = ['#5B6470', '#7A5230', '#8A6D00', '#C2307A', '#0B7F79', '#2E7D32', '#8E3AA8', '#C93A1E', '#4C7A12', '#B4560A', '#C0262D', '#1D62B5', '#4B3FA7'];
+
+const $ = id => document.getElementById(id);
+const escapeHtml = text => text.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
+const sum = values => values.reduce((total, value) => total + value, 0);
+const pointsLabel = value => value === 1 ? '1 punto' : `${value} punti`;
+const newRound = dealer => ({ dealer, entries: {} });
+const emptyHand = () => ({ numbers: [], modifiers: [], double: false, bust: false });
+
+function scoreHand(hand) {
+  if (!hand || hand.bust) return 0;
+  const base = sum(hand.numbers) * (hand.double ? 2 : 1);
+  const bonus = hand.numbers.length === FLIP_COUNT ? FLIP_BONUS : 0;
+  return base + sum(hand.modifiers) + bonus;
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved?.players) && saved.rounds?.length) return saved;
+  } catch {}
+  return { players: [], rounds: [newRound(null)], view: 'table' };
+}
+
+let state = loadState();
+let shownRound = state.rounds.length - 1;
+let activePlayer = null;
+let hand = emptyHand();
+let undoState = null;
+let toastTimer;
+
+function commit() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  render();
+}
+
+const findPlayer = id => state.players.find(player => player.id === id);
+const lastRound = () => state.rounds.at(-1);
+const totalOf = id => sum(state.rounds.map(round => scoreHand(round.entries[id])));
+const missingIn = round => state.players.filter(player => !round.entries[player.id]);
+
+function standings() {
+  const sorted = state.players
+    .map(player => ({ ...player, total: totalOf(player.id) }))
+    .sort((a, b) => b.total - a.total);
+  return sorted.map(player => ({ ...player, place: 1 + sorted.filter(other => other.total > player.total).length }));
+}
+
+function gameStatus() {
+  const leaders = standings().filter(player => player.place === 1);
+  const finished = leaders.length > 0 && missingIn(lastRound()).length === 0 && leaders[0].total >= TARGET;
+  return { winner: finished && leaders.length === 1 ? leaders[0] : null, tie: finished && leaders.length > 1 };
+}
+
+function roundResult(player) {
+  const entry = state.rounds[shownRound].entries[player.id];
+  if (!entry) return { text: 'Da inserire', style: '' };
+  if (entry.bust) return { text: 'Sballato', style: 'bust' };
+  const flipped = entry.numbers.length === FLIP_COUNT;
+  return { text: `+${scoreHand(entry)}${flipped ? ' Flip 7' : ''}`, style: '' };
+}
+
+function render() {
+  const round = state.rounds[shownRound];
+  const isLast = shownRound === state.rounds.length - 1;
+  const missing = missingIn(lastRound()).length;
+  const { winner } = gameStatus();
+
+  document.querySelectorAll('[data-view]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.view === state.view));
+  $('roundLabel').textContent = `Round ${shownRound + 1}`;
+  $('previous').disabled = shownRound === 0;
+  $('following').disabled = isLast;
+
+  let label = `Inizia round ${state.rounds.length + 1}`;
+  if (!isLast) label = `Torna al round ${state.rounds.length}`;
+  else if (winner) label = 'Nuova partita';
+  else if (missing) label = missing === 1 ? 'Manca 1 punteggio' : `Mancano ${missing} punteggi`;
+  $('next').textContent = label;
+  $('next').disabled = isLast && (missing > 0 || !state.players.length);
+  $('next').hidden = !state.players.length;
+
+  if (!state.players.length) renderEmpty();
+  else if (state.view === 'table') renderTable(round);
+  else renderRanking(round);
+}
+
+function renderEmpty() {
+  $('content').innerHTML = `<div class="empty">
+    <h1>Chi gioca?</h1>
+    <p>Aggiungi i giocatori nell'ordine in cui siete seduti, in senso orario. Potrai aggiungerne altri in qualsiasi momento.</p>
+    <button class="solid" data-open-add>Aggiungi il primo giocatore</button>
+  </div>`;
+}
+
+function seatPositions(count, width, height, seatWidth, seatHeight) {
+  const steps = 720;
+  const curve = value => Math.sign(value) * Math.abs(value) ** 0.75;
+  for (let boardHeight = height; ; boardHeight += 16) {
+    const radiusX = (width - seatWidth) / 2 - 5;
+    const radiusY = (boardHeight - seatHeight) / 2 - 10;
+    const path = Array.from({ length: steps + 1 }, (_, step) => {
+      const angle = Math.PI / 2 + step / steps * 2 * Math.PI;
+      return { x: width / 2 + radiusX * curve(Math.cos(angle)), y: boardHeight / 2 + radiusY * curve(Math.sin(angle)) };
+    });
+    const distance = (a, b) => Math.max(Math.abs(a.x - b.x) / seatWidth, Math.abs(a.y - b.y) / seatHeight);
+    const lengths = [0];
+    for (let step = 1; step <= steps; step++) lengths.push(lengths[step - 1] + distance(path[step], path[step - 1]));
+    const seats = Array.from({ length: count }, (_, index) =>
+      path[lengths.findIndex(length => length >= lengths[steps] * index / count)]);
+    const fits = seats.every((seat, index) => seats.slice(index + 1).every(other => distance(seat, other) >= 1.08));
+    if (fits || boardHeight > 4000) return { seats, boardHeight };
+  }
+}
+
+function renderTable(round) {
+  const compact = state.players.length > 8;
+  const seatWidth = compact ? 92 : 106;
+  const seatHeight = compact ? 58 : 80;
+  const main = document.querySelector('main');
+  const width = Math.min(main.clientWidth - 16, 620);
+  const height = Math.min(Math.max(main.clientHeight - 12, 330), 760);
+  const { seats, boardHeight } = seatPositions(state.players.length, width, height, seatWidth, seatHeight);
+  const dealer = findPlayer(round.dealer);
+  const { winner, tie } = gameStatus();
+  const missing = missingIn(round).length;
+
+  let headline = `Round ${shownRound + 1}`;
+  let detail = missing ? 'Tocca un giocatore per inserire le sue carte' : 'Punteggi completi';
+  if (winner) [headline, detail] = [`Vince ${escapeHtml(winner.name)}`, pointsLabel(winner.total)];
+  else if (tie) [headline, detail] = ['Parità in testa', 'Si gioca un altro round'];
+
+  $('content').innerHTML = `<div class="table ${compact ? 'compact' : ''}" style="height:${boardHeight}px">
+    <div class="felt" style="inset:${seatHeight / 2}px ${seatWidth / 2}px"></div>
+    <div class="center" style="width:${width - seatWidth * 2 - 26}px">
+      <strong>${headline}</strong><span>${detail}</span>
+      ${dealer && !winner ? `<span>Mazziere (M): ${escapeHtml(dealer.name)}</span>` : ''}
+    </div>
+    ${state.players.map((player, index) => {
+      const result = roundResult(player);
+      const missingStyle = round.entries[player.id] ? '' : 'missing';
+      return `<button class="seat ${missingStyle}" data-player="${player.id}"
+        style="width:${seatWidth}px;height:${seatHeight}px;left:${seats[index].x - seatWidth / 2}px;top:${seats[index].y - seatHeight / 2}px">
+        <span class="name">${escapeHtml(player.name)}</span>
+        <span class="total">${totalOf(player.id)}</span>
+        <span class="points ${result.style}">${result.text}</span>
+        ${player.id === round.dealer ? '<span class="dealer" aria-label="Mazziere">M</span>' : ''}
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderRanking(round) {
+  $('content').innerHTML = `<ol class="ranking">${standings().map(player => {
+    const result = roundResult(player);
+    return `<li><button class="row" data-player="${player.id}">
+      <span class="place">${player.place}</span>
+      <span><span class="name">${escapeHtml(player.name)}</span>
+        <span class="points"><span class="${result.style}">${result.text}</span>${player.id === round.dealer ? ', mazziere' : ''}</span></span>
+      <span class="total">${player.total}</span>
+      <span class="track"><i style="width:${Math.min(100, player.total / TARGET * 100)}%"></i></span>
+    </button></li>`;
+  }).join('')}</ol>
+  <button class="quiet restart" data-open-reset>Nuova partita</button>`;
+}
+
+function syncInert() {
+  const covered = !$('keypad').hidden || !$('panel').hidden;
+  document.querySelector('main').inert = covered;
+  document.querySelector('footer').inert = covered;
+  $('keypad').inert = !$('panel').hidden;
+}
+
+function buildKeypad() {
+  const numbers = TONES.map((tone, value) =>
+    `<button class="playing" data-number="${value}" style="--tone:${tone}">${value}</button>`).join('');
+  const modifiers = MODIFIERS.map(value =>
+    `<button class="playing modifier" data-modifier="${value}">+${value}</button>`).join('');
+  $('cards').innerHTML = `${numbers}<button class="playing modifier double" data-double aria-label="Per 2">×2</button>${modifiers}`;
+}
+
+function openKeypad(id) {
+  activePlayer = id;
+  hand = structuredClone(state.rounds[shownRound].entries[id] ?? emptyHand());
+  $('keypad').hidden = false;
+  syncInert();
+  renderKeypad();
+  $('keypadName').focus();
+}
+
+function closeKeypad() {
+  $('keypad').hidden = true;
+  activePlayer = null;
+  syncInert();
+}
+
+function flipOwner() {
+  const { entries } = state.rounds[shownRound];
+  return state.players.find(player => player.id !== activePlayer
+    && !entries[player.id]?.bust && entries[player.id]?.numbers.length === FLIP_COUNT);
+}
+
+function formulaText() {
+  if (hand.bust) return 'Sballato: 0 punti';
+  const { numbers, modifiers, double } = hand;
+  const terms = numbers.join(' + ');
+  const parts = [];
+  if (numbers.length) parts.push(double ? `(${terms})\u00a0×\u00a02` : terms);
+  else if (double) parts.push('0 × 2');
+  parts.push(...modifiers);
+  if (numbers.length === FLIP_COUNT) parts.push(FLIP_BONUS);
+  return parts.join(' + ') || 'Seleziona le carte in mano';
+}
+
+function renderKeypad() {
+  const player = findPlayer(activePlayer);
+  const count = hand.numbers.length;
+  const owner = flipOwner();
+  const limit = owner ? FLIP_COUNT - 1 : FLIP_COUNT;
+  $('keypadName').textContent = player.name;
+  $('formula').textContent = formulaText();
+  $('score').textContent = scoreHand(hand);
+  $('pips').innerHTML = Array.from({ length: FLIP_COUNT }, (_, index) => `<i class="${index < count ? 'on' : ''}"></i>`).join('');
+  $('pips').classList.toggle('full', count === FLIP_COUNT);
+  $('pips').setAttribute('aria-label', `${count} carte numero su ${FLIP_COUNT}`);
+  let hint = '';
+  if (count === FLIP_COUNT) hint = `Flip 7! +${FLIP_BONUS} punti già inclusi`;
+  else if (owner && count === limit) hint = `Flip 7 già fatto da ${owner.name} in questo round`;
+  $('hint').textContent = hint;
+  $('save').textContent = `Salva ${pointsLabel(scoreHand(hand))}`;
+  $('cards').querySelectorAll('button').forEach(button => {
+    const { number, modifier } = button.dataset;
+    let selected = hand.double;
+    if (number) selected = hand.numbers.includes(+number);
+    if (modifier) selected = hand.modifiers.includes(+modifier);
+    button.setAttribute('aria-pressed', selected);
+    button.disabled = Boolean(number) && !selected && count >= limit;
+  });
+}
+
+function toggle(list, value) {
+  return list.includes(value) ? list.filter(item => item !== value) : [...list, value].sort((a, b) => a - b);
+}
+
+function saveHand(entry) {
+  state.rounds[shownRound].entries[activePlayer] = entry;
+  closeKeypad();
+  commit();
+  if (gameStatus().winner && shownRound === state.rounds.length - 1) openWinner();
+}
+
+function openPanel(title, body) {
+  $('panelTitle').textContent = title;
+  $('panelBody').innerHTML = body;
+  $('panel').hidden = false;
+  syncInert();
+  ($('panelBody').querySelector('input[autofocus]') ?? $('panelTitle')).focus();
+}
+
+function closePanel() {
+  $('panel').hidden = true;
+  syncInert();
+}
+
+function nameError(name, ownId) {
+  if (!name) return 'Scrivi un nome';
+  const taken = state.players.some(player => player.id !== ownId && player.name.toLowerCase() === name.toLowerCase());
+  return taken ? `${name} è già al tavolo` : '';
+}
+
+const nameField = (label, value, action, autofocus) => `<label for="playerName">${label}</label>
+  <div class="field"><input id="playerName" value="${escapeHtml(value)}" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" ${autofocus ? 'autofocus' : ''}>
+  <button class="solid save">${action}</button></div>`;
+
+function openAdd() {
+  openPanel('Nuovo giocatore', `<form id="addForm"><div>${nameField('Nome completo', '', 'Aggiungi', true)}</div>
+    <p class="message" id="message" role="status"></p></form>`);
+}
+
+function addPlayer(name) {
+  const error = nameError(name);
+  if (error) return error;
+  const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  state.players.push({ id, name });
+  lastRound().dealer ??= id;
+  commit();
+  if (activePlayer) renderKeypad();
+  $('playerName').value = '';
+  return `${name} è al tavolo. Puoi aggiungerne un altro.`;
+}
+
+function openEdit() {
+  const player = findPlayer(activePlayer);
+  const alone = state.players.length < 2;
+  openPanel('Modifica giocatore', `<form id="editForm"><div>${nameField('Nome completo', player.name, 'Rinomina')}</div>
+    <p class="message" id="message" role="status"></p></form>
+    <div class="stack">
+      <div class="pair">
+        <button class="solid" data-move="-1" ${alone ? 'disabled' : ''}>Sposta un posto prima</button>
+        <button class="solid" data-move="1" ${alone ? 'disabled' : ''}>Sposta un posto dopo</button>
+      </div>
+      <button class="solid" id="makeDealer">Mazziere di questo round</button>
+      <label for="dealerRule">A ogni nuovo round il mazziere</label>
+      <select id="dealerRule">${Object.entries(DEALER_RULES).map(([rule, text]) =>
+        `<option value="${rule}" ${rule === (state.dealerRule ?? 'stay') ? 'selected' : ''}>${text}</option>`).join('')}</select>
+      <button class="solid danger" id="removePlayer">Togli dal tavolo</button>
+    </div>`);
+}
+
+function movePlayer(offset) {
+  const { players } = state;
+  const from = players.findIndex(player => player.id === activePlayer);
+  const [player] = players.splice(from, 1);
+  const to = (from + offset + players.length + 1) % (players.length + 1);
+  players.splice(to, 0, player);
+  commit();
+  $('message').textContent = `Ora è al posto ${to + 1} di ${players.length}`;
+}
+
+function playerAfter(id) {
+  const index = state.players.findIndex(player => player.id === id);
+  return state.players[(index + 1) % state.players.length]?.id ?? null;
+}
+
+function nextDealer() {
+  const { dealer } = lastRound();
+  if (state.dealerRule === 'left') return playerAfter(dealer);
+  if (state.dealerRule === 'right') return state.players.find(player => playerAfter(player.id) === dealer)?.id ?? null;
+  return dealer;
+}
+
+function removePlayer() {
+  const { id, name } = findPlayer(activePlayer);
+  undoState = structuredClone(state);
+  const successor = state.players.length > 1 ? playerAfter(id) : null;
+  state.rounds.forEach(round => {
+    if (round.dealer === id) round.dealer = successor;
+    delete round.entries[id];
+  });
+  state.players = state.players.filter(player => player.id !== id);
+  closePanel();
+  closeKeypad();
+  commit();
+  showToast(`${name} non è più al tavolo`);
+}
+
+function openReset() {
+  openPanel('Nuova partita', `<div class="stack"><p>I punteggi attuali vengono azzerati.</p>
+    <button class="solid save" data-reset="keep" ${state.players.length ? '' : 'disabled'}>Con gli stessi giocatori</button>
+    <button class="solid" data-reset="clear">Con giocatori nuovi</button></div>`);
+}
+
+function openWinner() {
+  const { winner } = gameStatus();
+  const others = standings().slice(1, 3).map(player => `<p>${player.place}. ${escapeHtml(player.name)}, ${pointsLabel(player.total)}</p>`).join('');
+  openPanel(`Vince ${winner.name} con ${pointsLabel(winner.total)}!`, `<div class="stack">${others}
+    <button class="solid save" data-reset="keep">Rivincita con gli stessi giocatori</button></div>`);
+}
+
+function resetGame(mode) {
+  undoState = structuredClone(state);
+  const firstDealer = nextDealer();
+  if (mode === 'clear') state.players = [];
+  state.rounds = [newRound(mode === 'keep' ? firstDealer : null)];
+  shownRound = 0;
+  closePanel();
+  closeKeypad();
+  commit();
+  showToast('Nuova partita iniziata');
+}
+
+function showToast(text) {
+  $('toastText').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+}
+
+function advance() {
+  const viewingPast = shownRound < state.rounds.length - 1;
+  if (!viewingPast && gameStatus().winner) return openReset();
+  if (!viewingPast) state.rounds.push(newRound(nextDealer()));
+  shownRound = state.rounds.length - 1;
+  commit();
+}
+
+document.querySelector('.views').addEventListener('click', event => {
+  const { view } = event.target.dataset;
+  if (!view) return;
+  state.view = view;
+  closePanel();
+  closeKeypad();
+  commit();
+});
+
+$('content').addEventListener('click', event => {
+  if (event.target.closest('[data-open-add]')) return openAdd();
+  if (event.target.closest('[data-open-reset]')) return openReset();
+  const seat = event.target.closest('[data-player]');
+  if (seat) openKeypad(seat.dataset.player);
+});
+
+$('cards').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { number, modifier } = button.dataset;
+  hand.bust = false;
+  if (number) hand.numbers = toggle(hand.numbers, +number);
+  else if (modifier) hand.modifiers = toggle(hand.modifiers, +modifier);
+  else hand.double = !hand.double;
+  renderKeypad();
+});
+
+$('panelBody').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = $('playerName').value.trim().replace(/\s+/g, ' ');
+  if (event.target.id === 'addForm') {
+    $('message').textContent = addPlayer(name);
+    $('playerName').focus();
+    return;
+  }
+  const error = nameError(name, activePlayer);
+  $('message').textContent = error;
+  if (error) return;
+  findPlayer(activePlayer).name = name;
+  commit();
+  renderKeypad();
+  closePanel();
+});
+
+$('panelBody').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.move) movePlayer(+button.dataset.move);
+  if (button.dataset.reset) resetGame(button.dataset.reset);
+  if (button.id === 'removePlayer') removePlayer();
+  if (button.id === 'makeDealer') {
+    state.rounds[shownRound].dealer = activePlayer;
+    commit();
+    $('message').textContent = 'Mazziere aggiornato';
+  }
+});
+
+$('panelBody').addEventListener('change', event => {
+  if (event.target.id !== 'dealerRule') return;
+  state.dealerRule = event.target.value;
+  commit();
+});
+
+$('add').addEventListener('click', openAdd);
+$('next').addEventListener('click', advance);
+$('previous').addEventListener('click', () => { shownRound--; render(); });
+$('following').addEventListener('click', () => { shownRound++; render(); });
+$('closeKeypad').addEventListener('click', closeKeypad);
+$('closePanel').addEventListener('click', closePanel);
+$('editPlayer').addEventListener('click', openEdit);
+$('save').addEventListener('click', () => saveHand(hand));
+$('bust').addEventListener('click', () => saveHand({ ...emptyHand(), bust: true }));
+$('clear').addEventListener('click', () => {
+  hand = emptyHand();
+  delete state.rounds[shownRound].entries[activePlayer];
+  commit();
+  renderKeypad();
+});
+$('undo').addEventListener('click', () => {
+  state = undoState;
+  shownRound = state.rounds.length - 1;
+  $('toast').hidden = true;
+  closePanel();
+  closeKeypad();
+  commit();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!$('panel').hidden) closePanel();
+  else closeKeypad();
+});
+let lastWidth = 0;
+let lastHeight = 0;
+new ResizeObserver(([{ contentRect }]) => {
+  if (contentRect.width === lastWidth && contentRect.height === lastHeight) return;
+  lastWidth = contentRect.width;
+  lastHeight = contentRect.height;
+  render();
+}).observe(document.querySelector('main'));
+
+buildKeypad();
+render();
+</script>
+</body>
+</html>
